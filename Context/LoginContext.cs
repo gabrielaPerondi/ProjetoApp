@@ -16,5 +16,9 @@ namespace TrabalhoElvis2.Context
         public DbSet<Imovel> Imoveis { get; set; }
         public DbSet<Funcionario> Funcionarios { get; set; }
         public DbSet<Boleto> Boletos { get; set; }
+        public DbSet<ChecklistVistoria> ChecklistsVistorias { get; set; }
+        public DbSet<Vistoria> Vistorias { get; set; }
+        public DbSet<VistoriaFoto> VistoriaFotos { get; set; }
+
     }
 }

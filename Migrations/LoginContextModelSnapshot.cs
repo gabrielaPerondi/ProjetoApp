@@ -17,10 +17,138 @@ namespace TrabalhoElvis2.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.22")
+                .HasAnnotation("ProductVersion", "8.0.0")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("Trabalho.Models.ChecklistVistoria", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("AcabamentosOk")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ArmariosBanheiroOk")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ArmariosCozinhaOk")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("AssinadoPor")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("BoxBomEstado")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("CaminhoFoto")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("ChuveiroOk")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("Data")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DataAssinatura")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("EspelhosOk")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("FechadurasOk")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("FogaoIncluido")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("GeladeiraIncluida")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Horario")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IluminacaoOk")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Imovel")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("InterruptoresOk")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("JanelasVedando")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("LaudoAssinado")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Observacoes")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("PiaBomEstado")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("PinturaBomEstado")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("PisoBomEstado")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("PortasFuncionando")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("QuadroLuzOk")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RalosDesentupidos")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Responsavel")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("RodapesConservados")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("SemInfiltracoes")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("SemManchas")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("SemRachaduras")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("SemTrincas")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("TomadasFuncionando")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("TorneirasSemVazamento")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("VasoSanitarioOk")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("VidrosIntactos")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ChecklistsVistorias");
+                });
 
             modelBuilder.Entity("Trabalho.Models.Contrato", b =>
                 {
@@ -60,6 +188,60 @@ namespace TrabalhoElvis2.Migrations
                     b.HasIndex("ImovelId");
 
                     b.ToTable("Contratos");
+                });
+
+            modelBuilder.Entity("Trabalho.Models.Vistoria", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Data")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Horario")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Imovel")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Responsavel")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Vistorias");
+                });
+
+            modelBuilder.Entity("Trabalho.Models.VistoriaFoto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Caminho")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("VistoriaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VistoriaId");
+
+                    b.ToTable("VistoriaFotos");
                 });
 
             modelBuilder.Entity("TrabalhoElvis2.Models.Boleto", b =>
@@ -330,6 +512,17 @@ namespace TrabalhoElvis2.Migrations
                     b.Navigation("Condomino");
 
                     b.Navigation("Imovel");
+                });
+
+            modelBuilder.Entity("Trabalho.Models.VistoriaFoto", b =>
+                {
+                    b.HasOne("Trabalho.Models.Vistoria", "Vistoria")
+                        .WithMany()
+                        .HasForeignKey("VistoriaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Vistoria");
                 });
 
             modelBuilder.Entity("TrabalhoElvis2.Models.Boleto", b =>

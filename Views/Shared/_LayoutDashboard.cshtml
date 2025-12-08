@@ -281,13 +281,21 @@
                     Imóveis</a>
                 <a asp-controller="Condomino" asp-action="Index" class="nav-link"><i class="fa-solid fa-users"></i>
                     Pessoas</a>
-                <a asp-controller="Contrato" asp-action="Index" class="nav-link"><i class="fa-solid fa-file-contract"></i> Contratos</a>
-                <a asp-controller="FinanceiroAdm" asp-action="Administrador" class="nav-link"><i class="fa-solid fa-sack-dollar"></i> Financeiro</a>
-                <a asp-controller="Vistorias" asp-action="Index" class="nav-link"><i class="fa-solid fa-clipboard-check"></i> Vistorias</a>
-                <a asp-controller="Manutencoes" asp-action="Index" class="nav-link"><i class="fa-solid fa-screwdriver-wrench"></i> Manutenções</a>
-                <a asp-controller="Comunicacao" asp-action="Index" class="nav-link"><i class="fa-solid fa-comments"></i> Comunicação</a>
-                <a asp-controller="Acesso" asp-action="Index" class="nav-link"><i class="fa-solid fa-door-open"></i> Acesso</a>
-                <a asp-controller="Relatorios" asp-action="Index" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Relatórios</a>
+                <a asp-controller="Contrato" asp-action="Index" class="nav-link"><i
+                        class="fa-solid fa-file-contract"></i> Contratos</a>
+                <a asp-controller="FinanceiroAdm" asp-action="Administrador" class="nav-link"><i
+                        class="fa-solid fa-sack-dollar"></i> Financeiro</a>
+                <a asp-controller="Checklist" asp-action="Lista" class="nav-link">
+                    <i class="fa-solid fa-clipboard-check"></i> Vistorias
+                </a>
+                <a asp-controller="Manutencoes" asp-action="Index" class="nav-link"><i
+                        class="fa-solid fa-screwdriver-wrench"></i> Manutenções</a>
+                <a asp-controller="Comunicacao" asp-action="Index" class="nav-link"><i class="fa-solid fa-comments"></i>
+                    Comunicação</a>
+                <a asp-controller="Acesso" asp-action="Index" class="nav-link"><i class="fa-solid fa-door-open"></i>
+                    Acesso</a>
+                <a asp-controller="Relatorios" asp-action="Index" class="nav-link"><i class="fa-solid fa-chart-pie"></i>
+                    Relatórios</a>
             </nav>
         </div>
 
@@ -342,4 +350,5 @@
 
     @RenderSection("Scripts", required: false)
 </body>
+
 </html>

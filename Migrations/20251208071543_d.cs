@@ -6,11 +6,60 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace TrabalhoElvis2.Migrations
 {
     /// <inheritdoc />
-    public partial class Iind : Migration
+    public partial class d : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.CreateTable(
+                name: "ChecklistsVistorias",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Data = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Horario = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Responsavel = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Imovel = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    PinturaBomEstado = table.Column<bool>(type: "bit", nullable: false),
+                    SemRachaduras = table.Column<bool>(type: "bit", nullable: false),
+                    SemInfiltracoes = table.Column<bool>(type: "bit", nullable: false),
+                    SemManchas = table.Column<bool>(type: "bit", nullable: false),
+                    PisoBomEstado = table.Column<bool>(type: "bit", nullable: false),
+                    RodapesConservados = table.Column<bool>(type: "bit", nullable: false),
+                    SemTrincas = table.Column<bool>(type: "bit", nullable: false),
+                    PortasFuncionando = table.Column<bool>(type: "bit", nullable: false),
+                    FechadurasOk = table.Column<bool>(type: "bit", nullable: false),
+                    JanelasVedando = table.Column<bool>(type: "bit", nullable: false),
+                    VidrosIntactos = table.Column<bool>(type: "bit", nullable: false),
+                    InterruptoresOk = table.Column<bool>(type: "bit", nullable: false),
+                    TomadasFuncionando = table.Column<bool>(type: "bit", nullable: false),
+                    IluminacaoOk = table.Column<bool>(type: "bit", nullable: false),
+                    QuadroLuzOk = table.Column<bool>(type: "bit", nullable: false),
+                    TorneirasSemVazamento = table.Column<bool>(type: "bit", nullable: false),
+                    ChuveiroOk = table.Column<bool>(type: "bit", nullable: false),
+                    VasoSanitarioOk = table.Column<bool>(type: "bit", nullable: false),
+                    RalosDesentupidos = table.Column<bool>(type: "bit", nullable: false),
+                    PiaBomEstado = table.Column<bool>(type: "bit", nullable: false),
+                    ArmariosCozinhaOk = table.Column<bool>(type: "bit", nullable: false),
+                    FogaoIncluido = table.Column<bool>(type: "bit", nullable: false),
+                    GeladeiraIncluida = table.Column<bool>(type: "bit", nullable: false),
+                    BoxBomEstado = table.Column<bool>(type: "bit", nullable: false),
+                    EspelhosOk = table.Column<bool>(type: "bit", nullable: false),
+                    ArmariosBanheiroOk = table.Column<bool>(type: "bit", nullable: false),
+                    AcabamentosOk = table.Column<bool>(type: "bit", nullable: false),
+                    Observacoes = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CaminhoFoto = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    AssinadoPor = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    DataAssinatura = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    LaudoAssinado = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ChecklistsVistorias", x => x.Id);
+                });
+
             migrationBuilder.CreateTable(
                 name: "Condominos",
                 columns: table => new
@@ -73,6 +122,23 @@ namespace TrabalhoElvis2.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Vistorias",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Responsavel = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Data = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Horario = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Imovel = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Vistorias", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Imoveis",
                 columns: table => new
                 {
@@ -119,6 +185,26 @@ namespace TrabalhoElvis2.Migrations
                         name: "FK_Condominios_Usuarios_AdminUsuarioId",
                         column: x => x.AdminUsuarioId,
                         principalTable: "Usuarios",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "VistoriaFotos",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Caminho = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    VistoriaId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_VistoriaFotos", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_VistoriaFotos_Vistorias_VistoriaId",
+                        column: x => x.VistoriaId,
+                        principalTable: "Vistorias",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -203,6 +289,11 @@ namespace TrabalhoElvis2.Migrations
                 name: "IX_Imoveis_CondominoId",
                 table: "Imoveis",
                 column: "CondominoId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_VistoriaFotos_VistoriaId",
+                table: "VistoriaFotos",
+                column: "VistoriaId");
         }
 
         /// <inheritdoc />
@@ -212,16 +303,25 @@ namespace TrabalhoElvis2.Migrations
                 name: "Boletos");
 
             migrationBuilder.DropTable(
+                name: "ChecklistsVistorias");
+
+            migrationBuilder.DropTable(
                 name: "Condominios");
 
             migrationBuilder.DropTable(
                 name: "Funcionarios");
 
             migrationBuilder.DropTable(
+                name: "VistoriaFotos");
+
+            migrationBuilder.DropTable(
                 name: "Contratos");
 
             migrationBuilder.DropTable(
                 name: "Usuarios");
+
+            migrationBuilder.DropTable(
+                name: "Vistorias");
 
             migrationBuilder.DropTable(
                 name: "Imoveis");
