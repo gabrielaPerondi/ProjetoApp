@@ -89,7 +89,6 @@ namespace TrabalhoElvis2.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Observacoes")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("PiaBomEstado")

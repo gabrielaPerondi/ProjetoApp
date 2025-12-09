@@ -57,7 +57,7 @@ namespace Trabalho.Models
         public bool ArmariosBanheiroOk { get; set; }
         public bool AcabamentosOk { get; set; }
 
-        public string Observacoes { get; set; } = "";
+        public string? Observacoes { get; set; } = "";
         public string? CaminhoFoto { get; set; }
 
         // Assinatura digital

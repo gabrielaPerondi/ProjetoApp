@@ -12,8 +12,8 @@ using TrabalhoElvis2.Context;
 namespace TrabalhoElvis2.Migrations
 {
     [DbContext(typeof(LoginContext))]
-    [Migration("20251208143730_TrabalhoElvis")]
-    partial class TrabalhoElvis
+    [Migration("20251208194743_Observcao")]
+    partial class Observcao
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -92,7 +92,6 @@ namespace TrabalhoElvis2.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Observacoes")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("PiaBomEstado")
