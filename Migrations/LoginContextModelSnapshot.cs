@@ -22,7 +22,49 @@ namespace TrabalhoElvis2.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Trabalho.Models.ChecklistVistoria", b =>
+            modelBuilder.Entity("TrabalhoElvis2.Models.Boleto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ChavePix")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ComprovantePagamento")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ContratoId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("Pagamento")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("QrCodePix")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<decimal>("Valor")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<DateTime>("Vencimento")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContratoId");
+
+                    b.ToTable("Boletos");
+                });
+
+            modelBuilder.Entity("TrabalhoElvis2.Models.ChecklistVistoria", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -149,142 +191,6 @@ namespace TrabalhoElvis2.Migrations
                     b.ToTable("ChecklistsVistorias");
                 });
 
-            modelBuilder.Entity("Trabalho.Models.Contrato", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("CondominoId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("DataInicio")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("DataTermino")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("ImovelId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("NumeroContrato")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("Valor")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CondominoId");
-
-                    b.HasIndex("ImovelId");
-
-                    b.ToTable("Contratos");
-                });
-
-            modelBuilder.Entity("Trabalho.Models.Vistoria", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("Data")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Horario")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Imovel")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Responsavel")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Vistorias");
-                });
-
-            modelBuilder.Entity("Trabalho.Models.VistoriaFoto", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Caminho")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("VistoriaId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("VistoriaId");
-
-                    b.ToTable("VistoriaFotos");
-                });
-
-            modelBuilder.Entity("TrabalhoElvis2.Models.Boleto", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("ChavePix")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<string>("ComprovantePagamento")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("ContratoId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("Pagamento")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("QrCodePix")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<decimal>("Valor")
-                        .HasColumnType("decimal(10,2)");
-
-                    b.Property<DateTime>("Vencimento")
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ContratoId");
-
-                    b.ToTable("Boletos");
-                });
-
             modelBuilder.Entity("TrabalhoElvis2.Models.Condominio", b =>
                 {
                     b.Property<int>("Id")
@@ -370,6 +276,46 @@ namespace TrabalhoElvis2.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Condominos");
+                });
+
+            modelBuilder.Entity("TrabalhoElvis2.Models.Contrato", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CondominoId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DataInicio")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DataTermino")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ImovelId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NumeroContrato")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Valor")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CondominoId");
+
+                    b.HasIndex("ImovelId");
+
+                    b.ToTable("Contratos");
                 });
 
             modelBuilder.Entity("TrabalhoElvis2.Models.Funcionario", b =>
@@ -462,6 +408,9 @@ namespace TrabalhoElvis2.Migrations
                     b.Property<string>("Apartamento")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("Ativo")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Cnpj")
                         .HasColumnType("nvarchar(max)");
 
@@ -496,37 +445,63 @@ namespace TrabalhoElvis2.Migrations
                     b.ToTable("Usuarios");
                 });
 
-            modelBuilder.Entity("Trabalho.Models.Contrato", b =>
+            modelBuilder.Entity("TrabalhoElvis2.Models.Vistoria", b =>
                 {
-                    b.HasOne("TrabalhoElvis2.Models.Condomino", "Condomino")
-                        .WithMany()
-                        .HasForeignKey("CondominoId");
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                    b.HasOne("TrabalhoElvis2.Models.Imovel", "Imovel")
-                        .WithMany()
-                        .HasForeignKey("ImovelId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Navigation("Condomino");
+                    b.Property<DateTime>("Data")
+                        .HasColumnType("datetime2");
 
-                    b.Navigation("Imovel");
+                    b.Property<string>("Horario")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Imovel")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Responsavel")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Vistorias");
                 });
 
-            modelBuilder.Entity("Trabalho.Models.VistoriaFoto", b =>
+            modelBuilder.Entity("TrabalhoElvis2.Models.VistoriaFoto", b =>
                 {
-                    b.HasOne("Trabalho.Models.Vistoria", "Vistoria")
-                        .WithMany()
-                        .HasForeignKey("VistoriaId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                    b.Navigation("Vistoria");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Caminho")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("VistoriaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VistoriaId");
+
+                    b.ToTable("VistoriaFotos");
                 });
 
             modelBuilder.Entity("TrabalhoElvis2.Models.Boleto", b =>
                 {
-                    b.HasOne("Trabalho.Models.Contrato", "Contrato")
+                    b.HasOne("TrabalhoElvis2.Models.Contrato", "Contrato")
                         .WithMany("Boletos")
                         .HasForeignKey("ContratoId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -546,6 +521,23 @@ namespace TrabalhoElvis2.Migrations
                     b.Navigation("Admin");
                 });
 
+            modelBuilder.Entity("TrabalhoElvis2.Models.Contrato", b =>
+                {
+                    b.HasOne("TrabalhoElvis2.Models.Condomino", "Condomino")
+                        .WithMany()
+                        .HasForeignKey("CondominoId");
+
+                    b.HasOne("TrabalhoElvis2.Models.Imovel", "Imovel")
+                        .WithMany()
+                        .HasForeignKey("ImovelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Condomino");
+
+                    b.Navigation("Imovel");
+                });
+
             modelBuilder.Entity("TrabalhoElvis2.Models.Imovel", b =>
                 {
                     b.HasOne("TrabalhoElvis2.Models.Condomino", "Condomino")
@@ -557,7 +549,18 @@ namespace TrabalhoElvis2.Migrations
                     b.Navigation("Condomino");
                 });
 
-            modelBuilder.Entity("Trabalho.Models.Contrato", b =>
+            modelBuilder.Entity("TrabalhoElvis2.Models.VistoriaFoto", b =>
+                {
+                    b.HasOne("TrabalhoElvis2.Models.Vistoria", "Vistoria")
+                        .WithMany()
+                        .HasForeignKey("VistoriaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Vistoria");
+                });
+
+            modelBuilder.Entity("TrabalhoElvis2.Models.Contrato", b =>
                 {
                     b.Navigation("Boletos");
                 });

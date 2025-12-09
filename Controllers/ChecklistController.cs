@@ -11,13 +11,13 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TrabalhoElvis2.Context;
 using TrabalhoElvis2.Models;
-using Trabalho.Models;
+using TrabalhoElvis2.Models;
 
-namespace Trabalho.Controllers
+namespace TrabalhoElvis2.Controllers
 {
     public class ChecklistController : Controller
     {
-        private readonly LoginContext _context; // troque pelo seu contexto se o nome for outro
+        private readonly LoginContext _context;
         private readonly IWebHostEnvironment _env;
 
         public ChecklistController(LoginContext context, IWebHostEnvironment env)
@@ -26,11 +26,18 @@ namespace Trabalho.Controllers
             _env = env;
         }
 
-        public IActionResult Index() => RedirectToAction("Lista");
+        // SOMENTE SÍNDICO E ADMIN
+        private bool UsuarioTemAcesso()
+        {
+            var tipo = HttpContext.Session.GetString("TipoUsuario");
+            return tipo == "Síndico" || tipo == "Administrador";
+        }
 
-        // LISTA
         public IActionResult Lista(string status = "Todas")
         {
+            if (!UsuarioTemAcesso())
+                return RedirectToAction("Login", "Usuario");
+
             var query = _context.ChecklistsVistorias.AsQueryable();
 
             if (!string.IsNullOrEmpty(status) && status != "Todas")
@@ -42,32 +49,22 @@ namespace Trabalho.Controllers
             return View(lista);
         }
 
-        // DETALHES
         public IActionResult Detalhes(int id)
         {
+            if (!UsuarioTemAcesso())
+                return RedirectToAction("Login", "Usuario");
+
             var vistoria = _context.ChecklistsVistorias.FirstOrDefault(v => v.Id == id);
             if (vistoria == null) return NotFound();
 
             return View(vistoria);
         }
 
-        public IActionResult Nova() => View();
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult Nova(ChecklistVistoria checklist)
-        {
-            if (!ModelState.IsValid)
-                return View(checklist);
-
-            return View("ChecklistCompleto", checklist);
-        }
-
         // EXCLUIR
         [HttpGet]
         public async Task<IActionResult> Excluir(int id)
         {
-            var vistoria = _context.ChecklistsVistorias.FirstOrDefault(v => v.Id == id);
+            var vistoria = _context.ChecklistsVistorias.FirstOrDefault(v=> v.Id == id);
             if (vistoria == null) return NotFound();
 
             if (!string.IsNullOrEmpty(vistoria.CaminhoFoto))

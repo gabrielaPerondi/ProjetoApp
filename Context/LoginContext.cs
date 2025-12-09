@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Trabalho.Models;
+using TrabalhoElvis2.Models;
 using TrabalhoElvis2.Models;
 
 namespace TrabalhoElvis2.Context

@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Trabalho.Models;
+using TrabalhoElvis2.Models;
 
-namespace Trabalho.Controllers
+namespace TrabalhoElvis2.Controllers
 {
     public class VistoriaController : Controller
     {

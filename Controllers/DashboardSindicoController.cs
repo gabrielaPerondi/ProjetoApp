@@ -1,13 +1,11 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using TrabalhoElvis2.Context;
+using TrabalhoElvis2.Models.ViewModels;
 
-namespace ProjetoVizinhApp.Controllers
+namespace TrabalhoElvis2.Controllers
 {
-     public class DashboardSindicoController : Controller
+    public class DashboardSindicoController : Controller
     {
         private readonly LoginContext _ctx;
 
@@ -18,22 +16,35 @@ namespace ProjetoVizinhApp.Controllers
 
         public IActionResult Index()
         {
-            // --- Dados reais disponíveis ---
-            ViewBag.VistoriasAgendadas = _ctx.ChecklistsVistorias
-                .Where(v => v.Status == "Agendada")
-                .OrderBy(v => v.Data)
-                .Take(3)
-                .ToList();
+            if (HttpContext.Session.GetString("TipoUsuario") != "Síndico")
+                return RedirectToAction("Login", "Usuario");
 
-            ViewBag.ManutencoesPendentes = 3;   // ← quando implementar, troca pelo banco
-            ViewBag.ManutencoesUrgentes = 2;
+            var model = new DashboardSindicoViewModel
+            {
+                ManutencoesPendentes = 0,
+                ManutencoesUrgentes = 0,
+                VistoriasAgendadas = _ctx.ChecklistsVistorias.Count(v => v.Status == "Agendada"),
 
-            ViewBag.Avisos = new List<dynamic>() {
-                new { Titulo = "Manutenção Preventiva", Data = DateTime.Now.AddDays(-3), Descricao = "Agendar manutenção do sistema de incêndio." },
-                new { Titulo = "Assembleia Geral", Data = DateTime.Now.AddDays(-4), Descricao = "Preparar documentos da pauta." }
+                ProximaVistoria = _ctx.ChecklistsVistorias
+                    .Where(v => v.Status == "Agendada")
+                    .OrderBy(v => v.Data)
+                    .Select(v => (DateTime?)v.Data)
+                    .FirstOrDefault(),
+
+                AvisosImportantes = 0,
+                TarefasConcluidasNoMes = 0,
+
+                ListaVistorias = _ctx.ChecklistsVistorias
+                    .OrderBy(v => v.Data)
+                    .Take(5)
+                    .ToList(),
+
+                Meses = new List<string> { "Mai", "Jun", "Jul", "Ago", "Set", "Out" },
+                ManutencoesPorMes = new List<int> { 12, 15, 10, 18, 14, 16 }
             };
 
-            return View();
+            return View(model); 
         }
+
     }
 }

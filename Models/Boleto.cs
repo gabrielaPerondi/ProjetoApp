@@ -2,7 +2,7 @@ using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using TrabalhoElvis2.Models;
-using Trabalho.Models;
+using TrabalhoElvis2.Models;
 
 namespace TrabalhoElvis2.Models
 {

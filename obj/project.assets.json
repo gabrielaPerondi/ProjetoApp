@@ -4807,19 +4807,19 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\sara0\\.nuget\\packages\\": {}
+    "C:\\Users\\wyper\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\sara0\\OneDrive\\Documentos\\Projeto\\ProjetoVizinhApp\\TrabalhoElvis2.csproj",
+      "projectUniqueName": "C:\\Users\\wyper\\OneDrive\\Desktop\\PROGRAMAS\\Gabi\\projetoVizinhapp\\ProjetoVizinhApp\\TrabalhoElvis2.csproj",
       "projectName": "TrabalhoElvis2",
-      "projectPath": "C:\\Users\\sara0\\OneDrive\\Documentos\\Projeto\\ProjetoVizinhApp\\TrabalhoElvis2.csproj",
-      "packagesPath": "C:\\Users\\sara0\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\sara0\\OneDrive\\Documentos\\Projeto\\ProjetoVizinhApp\\obj\\",
+      "projectPath": "C:\\Users\\wyper\\OneDrive\\Desktop\\PROGRAMAS\\Gabi\\projetoVizinhapp\\ProjetoVizinhApp\\TrabalhoElvis2.csproj",
+      "packagesPath": "C:\\Users\\wyper\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\wyper\\OneDrive\\Desktop\\PROGRAMAS\\Gabi\\projetoVizinhapp\\ProjetoVizinhApp\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\sara0\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\wyper\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net8.0"
@@ -4843,7 +4843,7 @@
         "auditLevel": "low",
         "auditMode": "direct"
       },
-      "SdkAnalysisLevel": "9.0.300"
+      "SdkAnalysisLevel": "10.0.100"
     },
     "frameworks": {
       "net8.0": {
@@ -4909,7 +4909,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.305/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.100/PortableRuntimeIdentifierGraph.json"
       }
     }
   },

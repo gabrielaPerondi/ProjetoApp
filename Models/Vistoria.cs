@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.ComponentModel.DataAnnotations;
 
-namespace Trabalho.Models
+namespace TrabalhoElvis2.Models
 {
     public class Vistoria
     {

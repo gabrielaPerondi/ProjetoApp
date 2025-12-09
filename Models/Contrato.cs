@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using TrabalhoElvis2.Models;
 
-namespace Trabalho.Models
+namespace TrabalhoElvis2.Models
 {
     public class Contrato
     {

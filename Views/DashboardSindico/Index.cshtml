@@ -1,0 +1,176 @@
+@model TrabalhoElvis2.Models.ViewModels.DashboardSindicoViewModel
+
+@{
+    Layout = "~/Views/Shared/_LayoutDashboard.cshtml";
+}
+
+<div class="container-fluid">
+
+    <!-- TÍTULO -->
+    <h2 class="page-title mb-2">Painel do Síndico</h2>
+    <p class="page-subtitle mb-4">Gestão operacional do condomínio</p>
+
+
+    <!-- ================= CARDS ================= -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="dashboard-card text-center">
+                <h6>Manutenções Pendentes</h6>
+                <h2 class="text-primary">@Model.ManutencoesPendentes</h2>
+                <small class="text-danger">@Model.ManutencoesUrgentes urgentes</small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="dashboard-card text-center">
+                <h6>Vistorias Agendadas</h6>
+                <h2 class="text-info">@Model.VistoriasAgendadas</h2>
+
+                @if (Model.ProximaVistoria != null)
+                {
+                    <small class="text-muted">Próxima: @Model.ProximaVistoria?.ToString("dd/MM")</small>
+                }
+                else
+                {
+                    <small class="text-muted">Nenhuma agendada</small>
+                }
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="dashboard-card text-center">
+                <h6>Avisos Importantes</h6>
+                <h2 class="text-purple">@Model.AvisosImportantes</h2>
+                <small class="text-muted">Últimos dias</small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="dashboard-card text-center">
+                <h6>Tarefas Concluídas</h6>
+                <h2 class="text-success">@Model.TarefasConcluidasNoMes</h2>
+                <small class="text-muted">Este mês</small>
+            </div>
+        </div>
+
+    </div>
+
+
+
+    <!-- ================= GRÁFICO ================= -->
+    <div class="grafico-card mb-4">
+        <h5>Histórico de Manutenções</h5>
+        <canvas id="graficoManutencoes"></canvas>
+    </div>
+
+
+
+    <div class="row g-4 mb-4">
+
+        <!-- ========== VISTORIAS ========= -->
+        <div class="col-md-6">
+            <h5 class="fw-bold mb-3">Vistorias Agendadas</h5>
+
+            @if (Model.ListaVistorias.Any())
+            {
+                @foreach (var v in Model.ListaVistorias)
+                {
+                    <div class="atividade-item">
+
+                        <p>
+                            <strong>@v.Imovel</strong>
+                            <span class="badge bg-primary ms-2">@v.Status</span>
+                        </p>
+
+                        <small>Responsável: @v.Responsavel</small><br />
+                        <small>Data: @v.Data.ToString("dd/MM/yyyy") @v.Horario</small>
+
+                        <div class="text-end mt-2">
+                            <a asp-controller="Checklist" asp-action="Detalhes" asp-route-id="@v.Id" class="btn btn-outline-primary btn-sm">
+                                Ver Detalhes
+                            </a>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="text-muted">Nenhuma vistoria cadastrada.</p>
+            }
+        </div>
+
+
+
+        <!-- ========== MANUTENÇÕES ========= -->
+        <div class="col-md-6">
+            <h5 class="fw-bold mb-3">Manutenções Urgentes</h5>
+
+            @* @if (Model.ListaManutencoesUrgentes.Any())
+            {
+                @foreach (var m in Model.ListaManutencoesUrgentes)
+                {
+                    <div class="atividade-item">
+                        <p><strong>@m.Titulo</strong></p>
+                        <small>@m.Descricao</small><br />
+                        <span class="badge bg-danger">@m.Prioridade</span>
+
+                        <div class="text-end mt-2">
+                            <a class="btn btn-outline-success btn-sm">Atender</a>
+                        </div>
+                    </div>
+                } *@
+            }
+            else
+            {
+                <p class="text-muted">Nenhuma manutenção urgente encontrada.</p>
+            }
+        </div>
+
+    </div>
+
+
+
+    <!-- ========== AVISOS ========== -->
+    <h5 class="fw-bold mb-3">Avisos e Lembretes</h5>
+
+    @* @if (Model.ListaAvisos.Any())
+    {
+        @foreach (var a in Model.ListaAvisos)
+        {
+            <div class="atividade-item">
+                <p><strong>@a.Titulo</strong></p>
+                <small>@a.Descricao</small><br />
+                <small>@a.DataCriacao.ToString("dd/MM/yyyy")</small>
+
+                <span class="badge bg-primary float-end">@a.Tipo</span>
+            </div>
+        } *@
+    }
+    else
+    {
+        <p class="text-muted">Nenhum aviso cadastrado.</p>
+    }
+
+</div>
+
+
+
+
+@section Scripts {
+    <script>
+        var ctx = document.getElementById('graficoManutencoes').getContext('2d');
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(Json.Serialize(Model.Meses)),
+                datasets: [{
+                    label: 'Manutenções',
+                    data: @Html.Raw(Json.Serialize(Model.ManutencoesPorMes)),
+                    backgroundColor: '#4D77FF'
+                }]
+            }
+        });
+    </script>
+}

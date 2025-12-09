@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TrabalhoElvis2.Context;
 
-namespace Trabalho.Controllers
+namespace TrabalhoElvis2.Controllers
 {
     public class FinanceiroSindicoController : Controller
     {

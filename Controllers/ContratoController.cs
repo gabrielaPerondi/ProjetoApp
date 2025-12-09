@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TrabalhoElvis2.Context;
 using TrabalhoElvis2.Models;
-using Trabalho.Models;
+using TrabalhoElvis2.Models;
 using System.Linq;
 
 namespace TrabalhoElvis2.Controllers

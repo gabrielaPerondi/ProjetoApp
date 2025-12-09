@@ -17,18 +17,21 @@ namespace TrabalhoElvis2.Models
         [StringLength(12, MinimumLength = 6, ErrorMessage = "A senha deve ter entre 6 e 12 caracteres.")]
         public string Senha { get; set; }
 
-        // --- Campos do Administrador ---
+        // --- Campos do Administrador 
         public string? NomeAdministrador { get; set; }
         public string? NomeCondominio { get; set; }
         public string? Cnpj { get; set; }
 
-        // --- Campos do Morador / Síndico ---
+        // --- Campos do Morador / Síndico 
         public string? NomeCompleto { get; set; }
         public string? Apartamento { get; set; }
 
-        // --- Novo campo compartilhado (usado pelo Síndico e outros) ---
+
         [Phone(ErrorMessage = "Digite um número de telefone válido.")]
         [StringLength(20, ErrorMessage = "O telefone deve ter até 20 caracteres.")]
         public string? Telefone { get; set; }
+
+        // Ativar / Desativar Usuário 
+        public bool Ativo { get; set; } = true;
     }
 }

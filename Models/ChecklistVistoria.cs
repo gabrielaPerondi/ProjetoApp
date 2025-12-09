@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace Trabalho.Models
+namespace TrabalhoElvis2.Models
 {
     public class ChecklistVistoria
     {

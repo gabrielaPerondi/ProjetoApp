@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using TrabalhoElvis2.Context;
 using TrabalhoElvis2.Models;
 
-namespace Trabalho.Controllers
+namespace TrabalhoElvis2.Controllers
 {
     public class ComunicacaoController : Controller
     {

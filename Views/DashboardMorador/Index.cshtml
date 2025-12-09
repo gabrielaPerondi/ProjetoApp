@@ -1,0 +1,206 @@
+@{
+    Layout = "~/Views/Shared/_LayoutDashboard.cshtml";
+
+    var imovel = ViewBag.Imovel;
+    var contrato = ViewBag.Contrato;
+    var boletos = ViewBag.Boletos ?? new List<object>();
+}
+
+<style>
+    .titulo-area {
+        font-size: 26px;
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .subtitulo-area {
+        margin-top: -5px;
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .card-custom {
+        background: #ffffff;
+        border-radius: 14px;
+        padding: 20px;
+        border: 1px solid #e5e7eb;
+        transition: 0.25s ease;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .card-custom:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .card-title-custom {
+        font-weight: 600;
+        font-size: 17px;
+        color: #1e293b;
+        margin-bottom: 12px;
+    }
+
+    .table-custom th {
+        background: #f8fafc;
+        color: #475569;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .badge-status {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .badge-pago {
+        background: #dcfce7;
+        color: #16a34a;
+    }
+
+    .badge-pendente {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+</style>
+
+<div class="container-fluid">
+
+    <!-- TÍTULO -->
+    <div class="mb-4 mt-2">
+        <h2 class="titulo-area">Minha Área</h2>
+        <p class="subtitulo-area">Bem-vindo ao seu painel de morador</p>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- ===================== IMÓVEL ===================== -->
+        <div class="col-md-12">
+            <div class="card-custom">
+                <h5 class="card-title-custom">
+                    <i class="bi bi-house-door me-2 text-primary"></i> Meu Imóvel
+                </h5>
+
+                @if (imovel != null)
+                {
+                    <div class="row">
+                        <div class="col-md-3">
+                            <p class="text-muted small m-0">Código</p>
+                            <p class="fw-semibold">@imovel.Codigo</p>
+                        </div>
+
+                        <div class="col-md-5">
+                            <p class="text-muted small m-0">Observacoes</p>
+                            <p class="fw-semibold">@imovel.Observacoes</p>
+                        </div>
+
+                        <div class="col-md-4">
+                            <p class="text-muted small m-0">Valor do Aluguel</p>
+                            <p class="fw-semibold text-success">R$ @imovel.ValorAluguel.ToString("N2")</p>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">Nenhum imóvel cadastrado.</p>
+                }
+            </div>
+        </div>
+
+
+        <!-- ===================== INFO RÁPIDA ===================== -->
+        <div class="col-md-4">
+            <div class="card-custom">
+                <h5 class="card-title-custom">
+                    <i class="bi bi-file-earmark-text me-2 text-primary"></i> Meu Contrato
+                </h5>
+
+                @if (contrato != null)
+                {
+                    <p><strong>Número:</strong> @contrato.NumeroContrato</p>
+                    <p><strong>Vencimento:</strong> @contrato.DataTermino.ToString("dd/MM/yyyy")</p>
+                }
+                else
+                {
+                    <p class="text-muted">Nenhum contrato encontrado.</p>
+                }
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card-custom">
+                <h5 class="card-title-custom">
+                    <i class="bi bi-cash-coin me-2 text-success"></i> Último Pagamento
+                </h5>
+
+                <p class="fw-semibold">09/10/2025</p>
+                <span class="badge badge-status badge-pago">Em dia</span>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card-custom">
+                <h5 class="card-title-custom">
+                    <i class="bi bi-bell me-2 text-warning"></i> Avisos
+                </h5>
+
+                <p class="fw-semibold">2 novos</p>
+            </div>
+        </div>
+
+        <!-- ===================== TABELA DE BOLETOS ===================== -->
+        <div class="col-12">
+            <div class="card-custom">
+                <h5 class="card-title-custom">
+                    <i class="bi bi-receipt text-primary me-2"></i> Meus Boletos
+                </h5>
+
+                @if (boletos.Count > 0)
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead class="table-custom">
+                                <tr>
+                                    <th>Vencimento</th>
+                                    <th>Valor</th>
+                                    <th>Status</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var b in boletos)
+                                {
+                                    <tr>
+                                        <td>@b.Vencimento.ToString("dd/MM/yyyy")</td>
+                                        <td>R$ @b.Valor.ToString("N2")</td>
+                                        <td>
+                                            @if (b.Status == "Pago")
+                                            {
+                                                <span class="badge-status badge-pago">Pago</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge-status badge-pendente">Pendente</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <a href="/Financeiro/Detalhes/@b.Id" class="btn btn-sm btn-outline-primary">
+                                                Ver
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">Nenhum boleto disponível.</p>
+                }
+            </div>
+        </div>
+
+    </div>
+</div>

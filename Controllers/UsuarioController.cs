@@ -1,10 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
-using System.Globalization;
-using System.Text;
 using TrabalhoElvis2.Context;
 using TrabalhoElvis2.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using TrabalhoElvis2.Models.ViewModels;
 
 namespace TrabalhoElvis2.Controllers
 {
@@ -16,62 +15,45 @@ namespace TrabalhoElvis2.Controllers
         {
             _context = context;
         }
-
-        // === CADASTRAR ===
+        //  TELA DE CADASTRo
         public IActionResult Cadastrar()
         {
-            return View();
-        }
+            bool existeAdmin = _context.Usuarios.Any(u => u.TipoUsuario == "Administrador");
 
+            if (existeAdmin)
+            {
+                var tipo = HttpContext.Session.GetString("TipoUsuario");
+                if (tipo != "Administrador")
+                    return RedirectToAction("Login");
+            }
+            return View();
+
+        }
         [HttpPost]
         public IActionResult Cadastrar(Usuario usuario)
         {
-            if (!ModelState.IsValid)
-            {
-                // Log dos erros
-                var errors = ModelState.Values.SelectMany(v => v.Errors);
-                foreach (var error in errors)
-                {
-                    Console.WriteLine($"Erro de ModelState: {error.ErrorMessage}");
-                }
-                return View(usuario);
-            }
-
             try
             {
-                // Normaliza e remove espaços do tipo
+                bool existeAdminAntes = _context.Usuarios.Any(u => u.TipoUsuario == "Administrador");
+                var tipoSessao = HttpContext.Session.GetString("TipoUsuario");
+
+                // Bloqueia cadastro se já existe admin e quem envia não é admin
+                if (existeAdminAntes && tipoSessao != "Administrador")
+                {
+                    TempData["MensagemErro"] = "Apenas administradores podem cadastrar novos usuários.";
+                    return RedirectToAction("Login");
+                }
+
+                if (!ModelState.IsValid)
+                    return View(usuario);
+
+                // Todo usuário novo começa ativo
+                usuario.Ativo = true;
                 usuario.TipoUsuario = usuario.TipoUsuario?.Trim() ?? string.Empty;
 
-                // === Preenche automaticamente dados conforme o tipo ===
-                if (usuario.TipoUsuario.Equals("Administrador", StringComparison.OrdinalIgnoreCase))
+                //  CADASTRO DE SÍNDICO
+                if (usuario.TipoUsuario == "Síndico")
                 {
-                    if (string.IsNullOrEmpty(usuario.NomeAdministrador))
-                    {
-                        Console.WriteLine("Erro: NomeAdministrador vazio");
-                        throw new Exception("Nome do administrador obrigatório");
-                    }
-
-                    // Grava o usuário no banco
-                    _context.Usuarios.Add(usuario);
-                    _context.SaveChanges();
-
-                    // Armazena na sessão
-                    HttpContext.Session.SetString("TipoUsuario", usuario.TipoUsuario);
-                    HttpContext.Session.SetString("NomeUsuario", usuario.NomeAdministrador);
-                    HttpContext.Session.SetInt32("IdUsuario", usuario.Id);
-
-                    return RedirectToAction("Index", "Dashboard");
-                }
-                else if (usuario.TipoUsuario.Equals("Síndico", StringComparison.OrdinalIgnoreCase))
-                {
-                    if (string.IsNullOrWhiteSpace(usuario.NomeCompleto))
-                    {
-                        Console.WriteLine("Erro: NomeCompleto vazio para Síndico");
-                        ModelState.AddModelError(nameof(usuario.NomeCompleto), "Nome completo obrigatório para Síndico");
-                        return View(usuario);
-                    }
-
-                    // Cria registro em Condomino
                     var condomino = new Condomino
                     {
                         NomeCompleto = usuario.NomeCompleto,
@@ -80,232 +62,274 @@ namespace TrabalhoElvis2.Controllers
                         Tipo = "Síndico",
                         Ativo = true
                     };
+
                     _context.Condominos.Add(condomino);
                     _context.SaveChanges();
 
-                    // Grava o usuário no banco
-                    usuario.NomeCompleto = condomino.NomeCompleto;
                     _context.Usuarios.Add(usuario);
                     _context.SaveChanges();
 
-                    // Armazena na sessão
-                    HttpContext.Session.SetString("TipoUsuario", usuario.TipoUsuario);
-                    HttpContext.Session.SetString("NomeUsuario", usuario.NomeCompleto);
-                    HttpContext.Session.SetInt32("IdUsuario", usuario.Id);
-                    HttpContext.Session.SetInt32("CondominoId", condomino.Id);
-
-                    return RedirectToAction("InterfaceSindico", "Usuario");
+                    TempData["MensagemSucesso"] = "Síndico cadastrado com sucesso!";
+                    return RedirectToAction("Gerenciar");
                 }
-                else if (usuario.TipoUsuario.Equals("Morador", StringComparison.OrdinalIgnoreCase))
+                //  CADASTRO DE MORADOR
+                if (usuario.TipoUsuario == "Morador")
                 {
-                    if (string.IsNullOrWhiteSpace(usuario.NomeCompleto))
-                    {
-                        Console.WriteLine("Erro: NomeCompleto vazio para Morador");
-                        ModelState.AddModelError(nameof(usuario.NomeCompleto), "Nome completo obrigatório para Morador");
-                        return View(usuario);
-                    }
-
-                    // Cria registro em Condomino
                     var condomino = new Condomino
                     {
                         NomeCompleto = usuario.NomeCompleto,
                         Email = usuario.Email,
                         Telefone = usuario.Telefone,
-                        Tipo = "Locatário",
+                        Tipo = "Locatario",
                         Ativo = true
                     };
+
                     _context.Condominos.Add(condomino);
                     _context.SaveChanges();
 
-                    // Grava o usuário no banco
-                    usuario.NomeCompleto = condomino.NomeCompleto;
                     _context.Usuarios.Add(usuario);
                     _context.SaveChanges();
 
-                    // Armazena na sessão
-                    HttpContext.Session.SetString("TipoUsuario", usuario.TipoUsuario);
-                    HttpContext.Session.SetString("NomeUsuario", usuario.NomeCompleto);
-                    HttpContext.Session.SetInt32("IdUsuario", usuario.Id);
-                    HttpContext.Session.SetInt32("CondominoId", condomino.Id);
+                    TempData["MensagemSucesso"] = "Morador cadastrado com sucesso!";
+                    return RedirectToAction("Gerenciar");
+                }
 
-                    return RedirectToAction("InterfaceMorador", "Usuario");
-                }
-                else
+                //  CADASTRO DO ADMINISTRADOR
+                if (usuario.TipoUsuario == "Administrador")
                 {
-                    Console.WriteLine($"Erro: Tipo de usuário inválido: {usuario.TipoUsuario}");
-                    throw new Exception("Tipo de usuário inválido");
+                    usuario.Ativo = true;
+
+                    // se o nome do administrador não foi preenchido, usar NomeCompleto
+                    if (string.IsNullOrWhiteSpace(usuario.NomeAdministrador))
+                        usuario.NomeAdministrador = usuario.NomeCompleto;
+
+                    _context.Usuarios.Add(usuario);
+                    _context.SaveChanges();
+
+                    // SE FOR O PRIMEIRO ADMIN → LOGIN AUTOMÁTICO
+                    if (!existeAdminAntes)
+                    {
+                        HttpContext.Session.SetString("TipoUsuario", usuario.TipoUsuario);
+                        HttpContext.Session.SetString("NomeUsuario", usuario.NomeCompleto ?? usuario.NomeAdministrador);
+                        HttpContext.Session.SetInt32("IdUsuario", usuario.Id);
+
+
+                        return RedirectToAction("Index", "Dashboard");
+                    }
+
+                    TempData["MensagemSucesso"] = "Administrador cadastrado com sucesso!";
+                    return RedirectToAction("Gerenciar");
                 }
+                throw new Exception("Tipo de usuário inválido.");
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Erro ao salvar: {ex.Message}");
                 ModelState.AddModelError("", $"Erro ao salvar: {ex.Message}");
+                return View(usuario);
             }
-
-            return View(usuario);
         }
 
-        // === LOGIN ===
+        //  DESATIVAR conta
+        public IActionResult Desativar(int id)
+        {
+            var usuario = _context.Usuarios.Find(id);
+
+            if (usuario == null)
+            {
+                TempData["MensagemErro"] = "Usuário não encontrado.";
+                return RedirectToAction("Gerenciar");
+            }
+
+            usuario.Ativo = false;
+            _context.SaveChanges();
+
+            TempData["MensagemSucesso"] = "Usuário desativado!";
+            return RedirectToAction("Gerenciar");
+        }
+
+
+
+        // ========================================
+        //  ATIVAR
+        // ========================================
+        public IActionResult Ativar(int id)
+        {
+            var usuario = _context.Usuarios.Find(id);
+
+            if (usuario == null)
+            {
+                TempData["MensagemErro"] = "Usuário não encontrado.";
+                return RedirectToAction("Gerenciar");
+            }
+
+            usuario.Ativo = true;
+            _context.SaveChanges();
+
+            TempData["MensagemSucesso"] = "Usuário ativado!";
+            return RedirectToAction("Gerenciar");
+        }
+        //  LOGIN GET
+
         [HttpGet]
         public IActionResult Login()
         {
             return View();
         }
 
+
         [HttpPost]
         public IActionResult Login(string email, string senha, string tipoUsuario)
         {
-            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(senha) || string.IsNullOrWhiteSpace(tipoUsuario))
+            if (string.IsNullOrWhiteSpace(email) ||
+                string.IsNullOrWhiteSpace(senha) ||
+                string.IsNullOrWhiteSpace(tipoUsuario))
             {
                 ViewBag.Erro = "Preencha todos os campos!";
                 return View();
             }
 
-            // Normaliza texto (remove acentos e coloca em minúsculo)
-            string Normalizar(string texto)
-            {
-                return new string(texto
-                    .Normalize(NormalizationForm.FormD)
-                    .Where(ch => CharUnicodeInfo.GetUnicodeCategory(ch) != UnicodeCategory.NonSpacingMark)
-                    .ToArray())
-                    .ToLower();
-            }
-
-            string tipoNormalizado = Normalizar(tipoUsuario);
-            var usuarios = _context.Usuarios.ToList();
-
-            var usuario = usuarios.FirstOrDefault(u =>
-                u.Email.Equals(email, StringComparison.OrdinalIgnoreCase) &&
-                u.Senha == senha &&
-                Normalizar(u.TipoUsuario) == tipoNormalizado
-            );
+            var usuario = _context.Usuarios
+                .ToList()
+                .FirstOrDefault(u =>
+                    u.Email.Equals(email, StringComparison.OrdinalIgnoreCase) &&
+                    u.Senha == senha &&
+                    u.TipoUsuario == tipoUsuario
+                );
 
             if (usuario == null)
             {
-                ViewBag.Erro = "E-mail, senha ou tipo de usuário incorretos!";
+                TempData["MensagemErro"] = "E-mail, senha ou tipo incorretos.";
                 return View();
             }
 
-            // Guarda sessão
+            if (!usuario.Ativo)
+            {
+                TempData["MensagemErro"] = "Sua conta está inativa. Contate o administrador.";
+                return View();
+            }
+
+            string nomeSessao = usuario.NomeCompleto;
+
+            if (!string.IsNullOrWhiteSpace(usuario.NomeAdministrador))
+                nomeSessao = usuario.NomeAdministrador;
+
+            // Seta sessão corretamente
             HttpContext.Session.SetString("TipoUsuario", usuario.TipoUsuario);
-            HttpContext.Session.SetString("NomeUsuario", usuario.NomeAdministrador ?? usuario.NomeCompleto);
+            HttpContext.Session.SetString("NomeUsuario", nomeSessao);
             HttpContext.Session.SetInt32("IdUsuario", usuario.Id);
 
-            // Redireciona conforme o tipo
-            switch (usuario.TipoUsuario)
+
+            return usuario.TipoUsuario switch
             {
-                case "Administrador":
-                    return RedirectToAction("Index", "Dashboard"); // Dashboard do Admin
+                "Administrador" => RedirectToAction("Index", "Dashboard"),
+                "Síndico" => RedirectToAction("Index", "DashboardSindico"),
+                "Morador" => RedirectToAction("Index", "DashboardMorador"),
+                _ => RedirectToAction("Login")
+            };
 
-                case "Síndico":
-                    return RedirectToAction("InterfaceSindico", "Usuario"); // Dashboard do Síndico
-
-                case "Morador":
-                    return RedirectToAction("InterfaceMorador", "Usuario"); // Dashboard do Morador
-
-                default:
-                    return RedirectToAction("Login", "Usuario");
-            }
         }
 
-        // === INTERFACE ===
-        public IActionResult Interface()
-        {
-            var tipo = TempData["TipoUsuario"]?.ToString();
-            var idUsuario = TempData["IdUsuario"]?.ToString();
-
-            if (tipo == null || idUsuario == null)
-                return RedirectToAction("Login");
-
-            int id = int.Parse(idUsuario);
-
-            switch (tipo)
-            {
-                case "Administrador":
-                    return View("InterfaceAdministrador");
-                case "Síndico":
-                    return View("InterfaceSindico");
-                case "Morador":
-                    return View("InterfaceMorador");
-                default:
-                    return RedirectToAction("Login");
-            }
-        }
-
-        // === LOGOUT ===
         public IActionResult Logout()
         {
             HttpContext.Session.Clear();
             return RedirectToAction("Login");
         }
 
-        // === INTERFACES ESPECÍFICAS ===
-        public IActionResult InterfaceMorador()
+        public IActionResult Gerenciar()
         {
             var tipo = HttpContext.Session.GetString("TipoUsuario");
-            if (tipo != "Morador")
-            {
-                TempData["MensagemErro"] = "Acesso restrito a moradores.";
+            if (tipo != "Administrador")
                 return RedirectToAction("Login");
-            }
 
-            var usuarioId = HttpContext.Session.GetInt32("IdUsuario");
-            var nomeUsuario = HttpContext.Session.GetString("NomeUsuario");
-
-            ViewBag.NomeUsuario = nomeUsuario;
-            ViewBag.IdUsuario = usuarioId;
-
-            // Buscar dados do morador (Condomino)
-            var condomino = _context.Condominios
-                .FirstOrDefault(c => c.Id == usuarioId);
-
-            if (condomino != null)
-            {
-                ViewBag.Condomino = condomino;
-            }
-
-            // Buscar imóvéis do morador
-            var imoveis = _context.Imoveis
-                .Where(i => i.CondominoId == usuarioId)
-                .ToList();
-
-            ViewBag.Imoveis = imoveis;
-
-            // Buscar boletos pendentes/em dia
-            var boletos = _context.Boletos
-                .Include(b => b.Contrato)
-                    .ThenInclude(c => c.Imovel)
-                .Where(b => b.Contrato.Imovel.CondominoId == usuarioId)
-                .OrderByDescending(b => b.Vencimento)
-                .ToList();
-
-            ViewBag.BoletosPendentes = boletos.Where(b => b.Status == "Pendente").ToList();
-            ViewBag.Boletos = boletos;
-
-            // Estatísticas
-            ViewBag.TotalBoletos = boletos.Count;
-            ViewBag.BoletosPagos = boletos.Count(b => b.Status == "Pago");
-            ViewBag.BoletosPendentes = boletos.Count(b => b.Status == "Pendente");
-            ViewBag.ValorTotal = boletos.Sum(b => b.Valor);
-            ViewBag.ValorPago = boletos.Where(b => b.Status == "Pago").Sum(b => b.Valor);
-            ViewBag.ValorPendente = boletos.Where(b => b.Status != "Pago").Sum(b => b.Valor);
-
-            return View();
+            var usuarios = _context.Usuarios.ToList();
+            return View(usuarios);
         }
+
+
+        //  INTERFACES
 
         public IActionResult InterfaceSindico()
         {
-            var tipo = HttpContext.Session.GetString("TipoUsuario");
-            if (tipo != "Síndico")
-            {
-                TempData["MensagemErro"] = "Acesso restrito a síndicos.";
+            if (HttpContext.Session.GetString("TipoUsuario") != "Síndico")
                 return RedirectToAction("Login");
-            }
 
-            ViewBag.NomeUsuario = HttpContext.Session.GetString("NomeUsuario");
-            ViewBag.IdUsuario = HttpContext.Session.GetInt32("IdUsuario");
+            var vm = new DashboardSindicoViewModel();
 
-            return View();
+            // ======================
+            // VISTORIAS
+            // ======================
+            vm.VistoriasAgendadas = _context.ChecklistsVistorias
+                .Count(v => v.Status == "Agendada");
+
+            vm.ProximaVistoria = _context.ChecklistsVistorias
+                .Where(v => v.Status == "Agendada")
+                .OrderBy(v => v.Data)
+                .Select(v => v.Data)
+                .FirstOrDefault();
+
+            vm.ListaVistorias = _context.ChecklistsVistorias
+                .Where(v => v.Status == "Agendada")
+                .OrderBy(v => v.Data)
+                .Take(5)
+                .ToList();
+
+
+            // ======================
+            // MANUTENÇÕES (quando implementar model)--------------------+
+            // ======================
+            // vm.ManutencoesPendentes = _context.Manutencoes
+            //     .Count(m => m.Status == "Pendente");
+
+            // vm.ManutencoesUrgentes = _context.Manutencoes
+            //     .Count(m => m.Prioridade == "Alta");
+
+            // vm.ListaManutencoesUrgentes = _context.Manutencoes
+            //     .Where(m => m.Prioridade == "Alta")
+            //     .OrderBy(m => m.DataCriacao)
+            //     .Take(5)
+            //     .ToList();
+
+
+            // ======================
+            // AVISOS / LEMBRETES (quando implementar)
+            // ======================
+            // vm.AvisosImportantes = _context.Avisos
+            //     .Count(a => a.Tipo == "Importante");
+
+            // vm.ListaAvisos = _context.Avisos
+            //     .OrderByDescending(a => a.DataCriacao)
+            //     .Take(5)
+            //     .ToList();
+
+
+            // ======================
+            // GRÁFICO DE MANUTENÇÕES 
+            // ======================
+            // vm.Meses = new List<string> { "Jan", "Fev", "Mar", "Abr", "Mai", "Jun" };
+
+            // vm.ManutencoesPorMes = vm.Meses
+            //     .Select(m => _context.Manutencoes
+            //         .Where(x => x.DataCriacao.ToString("MMM") == m)
+            //         .Count())
+            //     .ToList();
+
+
+            return View(vm);
         }
+
+        public IActionResult InterfaceMorador()
+        {
+            var usuarioId = HttpContext.Session.GetInt32("IdUsuario");
+
+            if (usuarioId == null)
+                return RedirectToAction("Login");
+
+            var usuario = _context.Usuarios
+                .FirstOrDefault(u => u.Id == usuarioId);
+
+            return View(usuario);
+        }
+
+
     }
 }
